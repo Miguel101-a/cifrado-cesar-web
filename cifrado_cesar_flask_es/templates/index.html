@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cifrado César · Español (Ñ) con acentos normalizados</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page">
+    <h1 class="title">• Cifrado César · Español (Ñ) con acentos normalizados</h1>
+
+    <section class="panel">
+      <!-- Un solo formulario que envía modo + clave + mensaje -->
+      <form method="POST" id="form-cesar">
+        <div class="toolbar">
+          <label class="field">
+            <span>Modo</span>
+            <select name="modo" class="input">
+              <option value="cifrar"   {% if modo=='cifrar' %}selected{% endif %}>Cifrar</option>
+              <option value="descifrar" {% if modo=='descifrar' %}selected{% endif %}>Descifrar</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Clave (desplazamiento)</span>
+            <input type="number" name="clave" class="input" min="-26" max="26" value="{{ clave|default('3') }}" />
+          </label>
+        </div>
+
+        <div class="grid">
+          <div class="col">
+            <label class="label">Mensaje</label>
+            <textarea name="mensaje" rows="10" class="textarea" placeholder="Escribe aquí el texto a cifrar/descifrar…">{{ mensaje }}</textarea>
+
+            <div class="actions">
+              <button class="btn primary" type="submit">→ Procesar</button>
+              <button class="btn" type="button" onclick="limpiar()">Limpiar</button>
+              <button class="btn" type="button" onclick="pegar()">Pegar</button>
+            </div>
+          </div>
+
+          <div class="col">
+            <label class="label">Resultado</label>
+            <textarea id="resultado" readonly rows="10" class="textarea" placeholder="Aquí verás el resultado…">{{ resultado }}</textarea>
+            <div class="actions">
+              <button class="btn" type="button" onclick="copiar()">Copiar resultado</button>
+              <button class="btn" type="submit" formaction="/guardar" formmethod="post" name="resultado" value="{{ resultado }}">Guardar .txt</button>
+            </div>
+          </div>
+        </div>
+
+        <ul class="notes">
+          <li>Alfabeto: A-Z con Ñ (27 letras). Acentos (á, é, í, ó, ú, ü) → a, e, i, o, u. Signos, números y espacios se conservan.</li>
+        </ul>
+        <p class="tip">Tip: para descifrar también puedes usar una clave negativa (p. ej., −3) en modo «Cifrar».</p>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    function limpiar(){
+      document.querySelector('textarea[name=mensaje]').value = '';
+      document.getElementById('resultado').value = '';
+    }
+    async function pegar(){
+      try{
+        const txt = await navigator.clipboard.readText();
+        document.querySelector('textarea[name=mensaje]').value = txt;
+      }catch(e){ alert('No se pudo pegar desde el portapapeles.'); }
+    }
+    function copiar(){
+      const el = document.getElementById('resultado');
+      el.select();
+      document.execCommand('copy');
+      alert('Resultado copiado');
+    }
+  </script>
+</body>
+</html>
